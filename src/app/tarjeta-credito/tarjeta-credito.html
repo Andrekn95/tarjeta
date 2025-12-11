@@ -1,0 +1,176 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-lg-8 offset-lg-2">
+      <div class="card shadow">
+        <div class="card-body text-center">
+          <h3 class="titulo">Tarjeta de Crédito</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+
+    <!-- FORMULARIO -->
+    <div class="col-lg-6 mb-3 mb-lg-0">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+
+          <form [formGroup]="form" (ngSubmit)="agregarTarjeta()">
+
+            <!-- TITULAR -->
+            <div class="input-group input-group-lg mb-3">
+              <span class="input-group-text">
+                <i class="fa-regular fa-user"
+                  [class.green-icon]="form.get('titular')?.valid && form.get('titular')?.touched"
+                  [class.red-icon]="form.get('titular')?.invalid && form.get('titular')?.touched">
+                </i>
+              </span>
+
+              <input formControlName="titular" type="text" class="form-control"
+                placeholder="Titular"
+                [class.is-invalid]="form.get('titular')?.invalid && form.get('titular')?.touched">
+            </div>
+
+            <small *ngIf="form.get('titular')?.invalid && form.get('titular')?.touched" class="text-danger">El titular es requerido.</small>
+
+            <!-- NUMERO TARJETA -->
+            <div class="input-group input-group-lg mb-3">
+              <span class="input-group-text">
+                <i class="fa-solid fa-credit-card"
+                  [class.green-icon]="form.get('numeroTarjeta')?.valid && form.get('numeroTarjeta')?.touched"
+                  [class.red-icon]="form.get('numeroTarjeta')?.invalid && form.get('numeroTarjeta')?.touched">
+                </i>
+              </span>
+
+              <input formControlName="numeroTarjeta" type="text" class="form-control"
+                placeholder="Número de Tarjeta"
+                [class.is-invalid]="form.get('numeroTarjeta')?.invalid && form.get('numeroTarjeta')?.touched">
+            </div>
+
+            <div *ngIf="form.get('numeroTarjeta')?.invalid && form.get('numeroTarjeta')?.touched">
+              <small *ngIf="form.get('numeroTarjeta')?.errors?.['required']" class="text-danger">El número es requerido.</small>
+              <small *ngIf="form.get('numeroTarjeta')?.errors?.['pattern']" class="text-danger">Debe tener 16 dígitos numéricos.</small>
+            </div>
+
+            <!-- FECHA + CVV -->
+            <div class="row">
+
+              <!-- FECHA -->
+              <div class="col-lg-7">
+                <div class="input-group input-group-lg mb-3">
+                  <span class="input-group-text">
+                    <i class="fa-solid fa-calendar-days"
+                      [class.green-icon]="form.get('fechaExpiracion')?.valid && form.get('fechaExpiracion')?.touched"
+                      [class.red-icon]="form.get('fechaExpiracion')?.invalid && form.get('fechaExpiracion')?.touched">
+                    </i>
+                  </span>
+
+                  <input formControlName="fechaExpiracion" type="text" class="form-control" placeholder="MM/AA"
+                    [class.is-invalid]="form.get('fechaExpiracion')?.invalid && form.get('fechaExpiracion')?.touched">
+                </div>
+
+                <div *ngIf="form.get('fechaExpiracion')?.invalid && form.get('fechaExpiracion')?.touched">
+                  <small *ngIf="form.get('fechaExpiracion')?.errors?.['required']" class="text-danger">La fecha es requerida.</small>
+                  <small *ngIf="form.get('fechaExpiracion')?.errors?.['pattern']" class="text-danger">Formato inválido (MM/AA).</small>
+                </div>
+              </div>
+
+              <!-- CVV -->
+              <div class="col-lg-5">
+                <div class="input-group input-group-lg mb-3">
+                  <span class="input-group-text">
+                    <i class="fa-solid fa-key"
+                      [class.green-icon]="form.get('cvv')?.valid && form.get('cvv')?.touched"
+                      [class.red-icon]="form.get('cvv')?.invalid && form.get('cvv')?.touched">
+                    </i>
+                  </span>
+
+                  <input formControlName="cvv" type="text" class="form-control" placeholder="CVV"
+                    [class.is-invalid]="form.get('cvv')?.invalid && form.get('cvv')?.touched">
+                </div>
+
+                <div *ngIf="form.get('cvv')?.invalid && form.get('cvv')?.touched">
+                  <small *ngIf="form.get('cvv')?.errors?.['required']" class="text-danger">El CVV es requerido.</small>
+                  <small *ngIf="form.get('cvv')?.errors?.['pattern']" class="text-danger">Debe tener 3 dígitos.</small>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- BOTONES -->
+            <div class="d-flex gap-2">
+              <button [disabled]="form.invalid" type="submit" class="btn btn-success btn-lg">
+                <i class="fa-solid fa-database"></i>&nbsp;
+                {{ editMode ? 'Actualizar Tarjeta' : 'Agregar Tarjeta' }}
+              </button>
+
+              <button *ngIf="editMode" type="button" class="btn btn-secondary btn-lg" (click)="cancelEdit()">Cancelar</button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTADO -->
+    <div class="col-lg-6">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+
+          <h5 class="titulo">Listado de Tarjetas</h5>
+
+          <div *ngIf="loading" class="text-center my-3">
+            <div class="spinner-border" role="status"></div>
+          </div>
+
+          <div *ngIf="!loading && listaTarjetas.length === 0" class="text-center my-3">
+            <p>No hay tarjetas en la base de datos.</p>
+          </div>
+
+          <div class="table-responsive mt-3">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Titular</th>
+                  <th>Número</th>
+                  <th>Expiración</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let tarjeta of listaTarjetas">
+                  <td>{{ tarjeta.titular }}</td>
+                  <td>{{ tarjeta.numeroTarjeta }}</td>
+                  <td>{{ tarjeta.fechaExpiracion }}</td>
+                  <td>
+                    <i class="fas fa-pen-to-square text-info me-2" style="cursor: pointer;" (click)="editarTarjeta(tarjeta)"></i>
+                    <i class="fas fa-trash-can text-danger" style="cursor: pointer;" (click)="eliminarTarjeta(tarjeta)"></i>
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2000; pointer-events: none;">
+  <div *ngFor="let t of toastService.messages$ | async" class="toast show mb-2" role="alert" style="pointer-events: auto;">
+    <div class="toast-header">
+      <strong class="me-auto">
+        {{ t.type === 'success' ? 'Éxito' : t.type === 'error' ? 'Error' : t.type === 'warning' ? 'Atención' : 'Info' }}
+      </strong>
+      <button type="button" class="btn-close ms-2 mb-1" (click)="toastService.remove(t.id)"></button>
+    </div>
+    <div class="toast-body">{{ t.text }}</div>
+  </div>
+</div>
