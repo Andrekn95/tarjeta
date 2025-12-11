@@ -1,1 +1,12 @@
-/* You can add global styles to this file, and also import other style files */
+body{
+  background: #56CCF2; 
+  background: -webkit-linear-gradient(to right, #2F80ED, #56CCF2);
+  background: linear-gradient(to right, #2F80ED, #56CCF2);
+}
+
+.titulo{
+  font-family: "Notable", sans-serif;
+  text-align: center;
+  font-weight: 400;
+  font-style: normal;
+}
